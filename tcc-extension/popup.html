@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcessiWeb</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container" role="main">
+
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="logo" aria-hidden="true">♿</div>
+      <div class="header-text">
+        <h1 class="title">AcessiWeb</h1>
+        <p class="subtitle">Acessibilidade com IA</p>
+      </div>
+    </header>
+
+    <!-- Seção: Text-to-Speech -->
+    <section class="section" aria-labelledby="tts-title">
+      <h2 id="tts-title" class="section-title">
+        <span aria-hidden="true">🔊</span> Leitura de Texto
+      </h2>
+      <p class="section-desc">Selecione um texto na página e clique em Ouvir.</p>
+      <div class="btn-row">
+        <button id="btn-read" class="btn btn-primary" aria-label="Ler texto selecionado em voz alta">
+          ▶ Ouvir seleção
+        </button>
+        <button id="btn-stop" class="btn btn-secondary" aria-label="Parar leitura">
+          ⏹ Parar
+        </button>
+      </div>
+
+      <!-- Leitura ao passar o mouse -->
+      <label class="toggle-row" for="toggle-hover">
+        <span class="toggle-label">Ler ao passar o mouse</span>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-hover" role="switch" aria-checked="false" />
+          <span class="slider" aria-hidden="true"></span>
+        </div>
+      </label>
+    </section>
+
+    <hr class="divider" aria-hidden="true" />
+
+    <!-- Seção: Alto Contraste -->
+    <section class="section" aria-labelledby="contrast-title">
+      <h2 id="contrast-title" class="section-title">
+        <span aria-hidden="true">🌓</span> Alto Contraste
+      </h2>
+      <label class="toggle-row" for="toggle-contrast">
+        <span class="toggle-label">Ativar alto contraste</span>
+        <div class="toggle-switch">
+          <input type="checkbox" id="toggle-contrast" role="switch" aria-checked="false" />
+          <span class="slider" aria-hidden="true"></span>
+        </div>
+      </label>
+    </section>
+
+    <hr class="divider" aria-hidden="true" />
+
+    <!-- Seção: Tamanho da Fonte -->
+    <section class="section" aria-labelledby="font-title">
+      <h2 id="font-title" class="section-title">
+        <span aria-hidden="true">🔤</span> Tamanho da Fonte
+      </h2>
+      <div class="font-control" role="group" aria-label="Controle de tamanho de fonte">
+        <button id="btn-font-dec" class="btn btn-icon" aria-label="Diminuir tamanho da fonte">A−</button>
+        <span id="font-scale-display" class="font-scale-label" aria-live="polite" aria-label="Tamanho atual da fonte">100%</span>
+        <button id="btn-font-inc" class="btn btn-icon" aria-label="Aumentar tamanho da fonte">A+</button>
+      </div>
+      <button id="btn-font-reset" class="btn btn-secondary btn-small" aria-label="Restaurar tamanho original da fonte">
+        Restaurar tamanho original
+      </button>
+    </section>
+
+    <hr class="divider" aria-hidden="true" />
+
+    <!-- Seção: Configurações de IA -->
+    <section class="section" aria-labelledby="ai-settings-title">
+      <h2 id="ai-settings-title" class="section-title">
+        <span aria-hidden="true">🤖</span> Voz e Visão por IA
+      </h2>
+      <p class="section-desc">
+        A leitura de texto usa a voz IA da ElevenLabs.
+        Clique com o botão direito em uma imagem na página para ouvir uma descrição gerada por IA.
+        Os serviços de IA são acessados com segurança pelo servidor do AcessiWeb.
+      </p>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+      <p>TCC — PUC Minas ICEI · 2026</p>
+    </footer>
+
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

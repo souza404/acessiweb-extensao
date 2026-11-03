@@ -1,0 +1,16 @@
+# Arquivos locais do Supabase CLI
+supabase/.temp/
+supabase/.branches/
+.env
+.env.*
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Pacotes da extensão gerados para publicação
+*.zip
+*.crx
+*.pem
