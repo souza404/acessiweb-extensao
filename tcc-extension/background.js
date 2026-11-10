@@ -18,7 +18,7 @@ chrome.runtime.onInstalled.addListener(() => {
 
   chrome.contextMenus.create({
     id: DESCRIBE_IMAGE_MENU_ID,
-    title: "🖼️ Descrever imagem com AcessiWeb (IA)",
+    title: "Descrever imagem com AcessiWeb",
     contexts: ["image"],
   });
 

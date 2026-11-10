@@ -1,3 +1,10 @@
+/*
+ * AcessiWeb - Estilos do popup
+ * Pensado para baixa visão: texto grande, contraste AAA (mínimo 7:1),
+ * alvos de toque de 48px, foco bem visível e estados indicados por texto,
+ * não apenas por cor.
+ */
+
 /* ─── Reset e Base ─────────────────────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -6,305 +13,404 @@
 }
 
 :root {
-  --color-bg: #1a1a2e;
-  --color-surface: #16213e;
-  --color-card: #0f3460;
-  --color-primary: #4cc9f0;
-  --color-primary-hover: #72d9f5;
-  --color-secondary: #2d2d44;
-  --color-secondary-hover: #3d3d5c;
-  --color-text: #e0e0e0;
-  --color-text-muted: #9090a8;
-  --color-success: #4ade80;
-  --color-danger: #f87171;
-  --color-border: #2a2a4a;
-  --radius: 8px;
-  --radius-sm: 4px;
-  --transition: 0.2s ease;
+  color-scheme: dark;
+  --color-bg: #0b0b0f;
+  --color-card: #17171f;
+  --color-card-border: #3a3a4a;
+  --color-text: #ffffff;
+  --color-text-muted: #d4d4dc;    /* 13:1 sobre o fundo */
+  --color-accent: #ffd60a;        /* amarelo: 14:1 sobre o fundo */
+  --color-accent-hover: #ffe24d;
+  --color-on-accent: #000000;
+  --color-secondary: #2c2c3a;
+  --color-secondary-hover: #3d3d50;
+  --color-focus: #ffd60a;
+  --color-switch-off: #5c5c70;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --target: 48px;
+  --transition: 0.15s ease;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --color-bg: #f4f4f6;
+    --color-card: #ffffff;
+    --color-card-border: #8a8a99;
+    --color-text: #000000;
+    --color-text-muted: #2e2e38;  /* 13:1 sobre branco */
+    --color-accent: #003f9e;      /* azul escuro: 10:1 sobre branco */
+    --color-accent-hover: #00307a;
+    --color-on-accent: #ffffff;
+    --color-secondary: #e2e2e8;
+    --color-secondary-hover: #d0d0da;
+    --color-focus: #003f9e;
+    --color-switch-off: #6b6b7b;
+  }
 }
 
 body {
-  font-family: 'Segoe UI', Arial, sans-serif;
-  font-size: 14px;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  font-size: 16px;
   color: var(--color-text);
   background-color: var(--color-bg);
-  width: 300px;
-  min-height: 100px;
-  line-height: 1.4;
+  width: 360px;
+  line-height: 1.5;
 }
 
-/* ─── Container ────────────────────────────────────────────────────────────── */
 .container {
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
-/* ─── Header ────────────────────────────────────────────────────────────────── */
+/* ─── Ícones (Lucide) ─────────────────────────────────────────────────────── */
+.icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.icon-lg {
+  width: 28px;
+  height: 28px;
+}
+
+.icon-inline {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  margin-right: 2px;
+}
+
+/* ─── Cabeçalho ───────────────────────────────────────────────────────────── */
 .header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-border);
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--color-card);
+  border-bottom: 2px solid var(--color-accent);
 }
 
 .logo {
-  font-size: 28px;
-  line-height: 1;
-}
-
-.header-text {
-  display: flex;
-  flex-direction: column;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
 }
 
 .title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--color-primary);
+  font-size: 22px;
+  font-weight: 800;
   line-height: 1.2;
 }
 
 .subtitle {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--color-text-muted);
-  margin-top: 1px;
 }
 
-/* ─── Sections ──────────────────────────────────────────────────────────────── */
-.section {
+/* ─── Cards ───────────────────────────────────────────────────────────────── */
+.card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius);
 }
 
-.section-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-primary);
+.card-title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  letter-spacing: 0.3px;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-accent);
 }
 
-.section-desc {
-  font-size: 12px;
+.card-desc {
+  font-size: 15px;
   color: var(--color-text-muted);
 }
 
-/* ─── Botões ─────────────────────────────────────────────────────────────────── */
+.card-desc strong {
+  color: var(--color-text);
+}
+
+/* ─── Botões ──────────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border: none;
-  border-radius: var(--radius);
-  font-size: 13px;
-  font-weight: 600;
+  gap: 8px;
+  min-height: var(--target);
+  padding: 10px 16px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color var(--transition), transform var(--transition);
-  outline-offset: 2px;
-  white-space: nowrap;
-}
-
-.btn:focus-visible {
-  outline: 2px solid var(--color-primary);
 }
 
 .btn:active {
   transform: scale(0.97);
 }
 
-.btn-primary {
-  background-color: var(--color-primary);
-  color: #000;
-  flex: 1;
+.btn:disabled {
+  cursor: progress;
+  opacity: 0.85;
 }
 
-.btn-primary:hover {
-  background-color: var(--color-primary-hover);
+.btn-primary {
+  flex: 1;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
 }
 
 .btn-secondary {
+  flex: 1;
   background-color: var(--color-secondary);
   color: var(--color-text);
-  flex: 1;
+  border-color: var(--color-card-border);
 }
 
 .btn-secondary:hover {
   background-color: var(--color-secondary-hover);
 }
 
-.btn-icon {
-  background-color: var(--color-card);
+.btn-square {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  background-color: var(--color-secondary);
   color: var(--color-text);
-  width: 48px;
-  height: 36px;
-  font-size: 14px;
-  font-weight: 700;
-  padding: 6px;
+  border-color: var(--color-card-border);
 }
 
-.btn-icon:hover {
-  background-color: var(--color-primary);
-  color: #000;
+.btn-square:hover {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
-.btn-small {
-  font-size: 12px;
-  padding: 6px 10px;
-  flex: none;
+.btn-block {
   width: 100%;
 }
 
 .btn-row {
   display: flex;
-  gap: 8px;
-}
-
-/* ─── Toggle Switch ─────────────────────────────────────────────────────────── */
-.toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  padding: 6px 0;
   gap: 10px;
 }
 
+/* Foco bem visível para quem navega pelo teclado */
+.btn:focus-visible,
+.toggle-row:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* ─── Interruptores ───────────────────────────────────────────────────────── */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--target);
+  padding: 8px 10px;
+  margin: 0 -10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.toggle-row:hover {
+  background-color: var(--color-secondary);
+}
+
+.toggle-icon {
+  color: var(--color-accent);
+}
+
+.toggle-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .toggle-label {
-  font-size: 13px;
-  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 600;
   user-select: none;
+}
+
+.toggle-label-strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+/* Estado por extenso, para não depender só da cor */
+.toggle-state {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.toggle-state.is-on {
+  color: var(--color-accent);
 }
 
 .toggle-switch {
   position: relative;
-  display: inline-block;
-  width: 44px;
-  height: 24px;
+  width: 56px;
+  height: 32px;
   flex-shrink: 0;
 }
 
 .toggle-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
   position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
 }
 
 .slider {
   position: absolute;
   inset: 0;
+  border-radius: 32px;
+  border: 2px solid var(--color-switch-off);
   background-color: var(--color-secondary);
-  border-radius: 24px;
-  transition: background-color var(--transition);
-  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+  pointer-events: none;
 }
 
 .slider::before {
   content: "";
   position: absolute;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   left: 3px;
   top: 3px;
-  background-color: var(--color-text-muted);
   border-radius: 50%;
+  background-color: var(--color-switch-off);
   transition: transform var(--transition), background-color var(--transition);
 }
 
 input:checked + .slider {
-  background-color: var(--color-primary);
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 input:checked + .slider::before {
-  transform: translateX(20px);
-  background-color: #000;
+  transform: translateX(24px);
+  background-color: var(--color-on-accent);
 }
 
-input:focus-visible + .slider {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-/* ─── Controle de Fonte ──────────────────────────────────────────────────────── */
+/* ─── Tamanho da fonte ────────────────────────────────────────────────────── */
 .font-control {
   display: flex;
   align-items: center;
-  gap: 10px;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .font-scale-label {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--color-primary);
-  min-width: 48px;
+  flex: 1;
   text-align: center;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+
+/* ─── Aviso de página sem conexão ─────────────────────────────────────────── */
+.notice {
+  padding: 14px 16px;
+  border: 3px solid var(--color-accent);
+  border-radius: var(--radius);
   background-color: var(--color-card);
-  padding: 6px 8px;
-  border-radius: var(--radius-sm);
+  font-size: 15px;
 }
 
-/* ─── Campos de Configuração (IA) ───────────────────────────────────────────── */
-.field-label {
-  font-size: 12px;
-  color: var(--color-text-muted);
+.notice strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+  color: var(--color-accent);
 }
 
-.input-field {
-  width: 100%;
-  padding: 7px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-card);
-  color: var(--color-text);
-  font-size: 13px;
+.notice[hidden] {
+  display: none;
 }
 
-.input-field:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
+/* ─── Card informativo ────────────────────────────────────────────────────── */
+.card-info .card-desc {
+  font-size: 14px;
 }
 
-.save-status {
-  font-size: 11px;
-  color: var(--color-success);
-  min-height: 14px;
-}
-
-/* ─── Divider ────────────────────────────────────────────────────────────────── */
-.divider {
-  border: none;
-  border-top: 1px solid var(--color-border);
-  margin: 0;
-}
-
-/* ─── Footer ─────────────────────────────────────────────────────────────────── */
+/* ─── Rodapé ──────────────────────────────────────────────────────────────── */
 .footer {
-  padding-top: 8px;
-  border-top: 1px solid var(--color-border);
+  padding: 0 16px 14px;
   text-align: center;
 }
 
 .footer p {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--color-text-muted);
 }
 
-/* ─── Estados de feedback ────────────────────────────────────────────────────── */
-.btn.active {
-  background-color: var(--color-success) !important;
-  color: #000 !important;
+/* ─── Utilitários ─────────────────────────────────────────────────────────── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-.btn.error {
-  background-color: var(--color-danger) !important;
-  color: #fff !important;
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Preferências do sistema ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Modo de alto contraste do Windows: usa as cores do sistema */
+@media (forced-colors: active) {
+  .slider,
+  .btn,
+  .card {
+    border: 2px solid CanvasText;
+  }
+
+  input:checked + .slider {
+    background-color: Highlight;
+  }
+
+  .slider::before {
+    background-color: CanvasText;
+  }
 }

@@ -30,7 +30,6 @@ As chaves das APIs de IA ficam apenas como secrets nas Edge Functions do Supabas
 Configure os secrets e publique as funções com o Supabase CLI:
 
 ```bash
-supabase secrets set ELEVENLABS_API_KEY=... OPENAI_API_KEY=...
-supabase functions deploy text-to-speech
+supabase secrets set ELEVENLABS_API_KEY=... OPENAI_API_KEY=...supabase functions deploy text-to-speech
 supabase functions deploy describe-image
 ```

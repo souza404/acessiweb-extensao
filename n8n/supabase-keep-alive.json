@@ -1,0 +1,71 @@
+{
+  "name": "AcessiWeb - Manter Supabase ativo",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "5c1f0d2a-8b3e-4f6a-9c1d-2e7f4a8b9c01",
+      "name": "Todo dia às 9h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://xxqudvyjsuwvhnhheaxx.supabase.co/rest/v1/keep_alive?select=id&limit=1",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4cXVkdnlqc3V3dmhuaGhlYXh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzNzAxNDAsImV4cCI6MjEwNzk0NjE0MH0.bnM6Bvmia7qOZU28zP_U39XtGskmG2dwXjzmYoqPLHc"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4cXVkdnlqc3V3dmhuaGhlYXh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzNzAxNDAsImV4cCI6MjEwNzk0NjE0MH0.bnM6Bvmia7qOZU28zP_U39XtGskmG2dwXjzmYoqPLHc"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "8a2b3c4d-1e5f-4a6b-8c7d-9e0f1a2b3c02",
+      "name": "Consultar tabela keep_alive",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Todo dia às 9h": {
+      "main": [
+        [
+          {
+            "node": "Consultar tabela keep_alive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo"
+  },
+  "pinData": {}
+}

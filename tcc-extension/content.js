@@ -185,26 +185,109 @@ function resetFontSize() {
 
 // ─── Leitura automática ao passar o mouse ─────────────────────────────────────
 
+const HOVER_READ_DELAY_MS = 700;
+const HOVER_MAX_CHARS = 400;
+
+// Elementos que formam uma unidade de leitura (parágrafo, item, botão...)
+const HOVER_READABLE_SELECTOR = [
+  "p", "li", "h1", "h2", "h3", "h4", "h5", "h6",
+  "a", "button", "label", "td", "th", "dt", "dd",
+  "figcaption", "blockquote", "summary", "caption", "legend",
+  "img[alt]", "input", "select", "textarea",
+  "[role='button']", "[role='link']", "[role='menuitem']", "[role='tab']", "[role='heading']",
+].join(",");
+
 let hoverReadTimer = null;
+let hoverCandidate = null;
+let lastHoverReadElement = null;
 
 function enableHoverRead() {
   document.addEventListener("mouseover", onMouseOver);
+  document.addEventListener("mouseout", onMouseOut);
 }
 
 function disableHoverRead() {
   document.removeEventListener("mouseover", onMouseOver);
+  document.removeEventListener("mouseout", onMouseOut);
   clearTimeout(hoverReadTimer);
+  hoverCandidate = null;
+  lastHoverReadElement = null;
+}
+
+/**
+ * Encontra o elemento "legível" mais próximo do ponto sob o mouse, em vez de
+ * usar o alvo bruto do evento (que pode ser um container com a página inteira).
+ */
+function findReadableElement(target) {
+  if (!(target instanceof Element)) return null;
+  return target.closest(HOVER_READABLE_SELECTOR);
+}
+
+/**
+ * Normaliza o texto para leitura: cada linha/bloco vira uma frase separada,
+ * evitando que palavras de elementos vizinhos fiquem coladas.
+ */
+function normalizeForSpeech(rawText) {
+  return rawText
+    .split(/\n+/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .map((line) => (/[.!?:;…]$/.test(line) ? line : `${line}.`))
+    .join(" ");
+}
+
+/**
+ * Corta o texto no fim de uma frase (ou palavra) para não interromper no meio.
+ */
+function truncateAtBoundary(text, maxChars) {
+  if (text.length <= maxChars) return text;
+  const slice = text.slice(0, maxChars);
+  const sentenceEnd = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("! "), slice.lastIndexOf("? "));
+  if (sentenceEnd > maxChars * 0.5) return slice.slice(0, sentenceEnd + 1);
+  const wordEnd = slice.lastIndexOf(" ");
+  return `${slice.slice(0, wordEnd > 0 ? wordEnd : maxChars)}…`;
+}
+
+/**
+ * Extrai o texto que descreve o elemento, priorizando rótulos acessíveis.
+ */
+function getElementSpeechText(el) {
+  const label = el.getAttribute("aria-label") || (el.tagName === "IMG" ? el.alt : "");
+  if (label && label.trim()) return label.trim();
+
+  if (el.matches("input, select, textarea")) {
+    const fieldLabel = el.labels?.[0]?.innerText || el.placeholder || el.title || "";
+    return fieldLabel.trim();
+  }
+
+  const text = el.innerText || el.title || "";
+  return truncateAtBoundary(normalizeForSpeech(text), HOVER_MAX_CHARS);
 }
 
 function onMouseOver(event) {
-  const el = event.target;
-  const text = el.innerText || el.alt || el.title || el.getAttribute("aria-label");
-  if (!text || text.trim().length < 3) return;
+  const el = findReadableElement(event.target);
+  if (!el || el === hoverCandidate) return;
 
   clearTimeout(hoverReadTimer);
+  hoverCandidate = el;
+
+  // Não repete a leitura se o mouse volta para o elemento que acabou de ser lido
+  if (el === lastHoverReadElement) return;
+
   hoverReadTimer = setTimeout(() => {
-    speak(text.trim().substring(0, 300)); // Lê no máximo 300 caracteres
-  }, 800);
+    const text = getElementSpeechText(el);
+    if (!text || text.length < 2) return;
+    lastHoverReadElement = el;
+    speak(text);
+  }, HOVER_READ_DELAY_MS);
+}
+
+function onMouseOut(event) {
+  // Saiu do elemento candidato antes do atraso: cancela a leitura pendente
+  if (hoverCandidate && !hoverCandidate.contains(event.relatedTarget)) {
+    clearTimeout(hoverReadTimer);
+    hoverCandidate = null;
+  }
 }
 
 // ─── Listener de mensagens do Popup ───────────────────────────────────────────

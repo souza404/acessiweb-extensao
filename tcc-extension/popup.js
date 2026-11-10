@@ -17,15 +17,23 @@ async function sendToPage(message) {
     return null;
   }
 
-  // Injeta o content script se ainda não foi carregado (ex: páginas especiais)
   try {
     const response = await chrome.tabs.sendMessage(tab.id, message);
     return response;
   } catch (error) {
-    // Content script pode não estar injetado em chrome:// ou edge:// pages
+    // Sem content script: páginas chrome:// ou abas abertas antes de a extensão ser recarregada
     console.warn("Erro ao enviar mensagem:", error.message);
+    showPageNotice();
     return null;
   }
+}
+
+/**
+ * Mostra o aviso de que a extensão não consegue agir na aba atual.
+ */
+function showPageNotice() {
+  const notice = document.getElementById("page-notice");
+  if (notice) notice.hidden = false;
 }
 
 /**
@@ -47,6 +55,36 @@ function updateFontDisplay(scale) {
   }
 }
 
+/**
+ * Marca um interruptor como ligado/desligado e atualiza o texto de estado,
+ * para que o estado não seja indicado apenas pela cor.
+ * @param {HTMLInputElement} input
+ * @param {boolean} isOn
+ */
+function setToggleState(input, isOn) {
+  input.checked = isOn;
+  const stateLabel = document.querySelector(`.toggle-state[data-for="${input.id}"]`);
+  if (stateLabel) {
+    stateLabel.textContent = isOn ? "Ligado" : "Desligado";
+    stateLabel.classList.toggle("is-on", isOn);
+  }
+}
+
+/**
+ * Anuncia uma mensagem curta para leitores de tela.
+ * @param {string} message
+ */
+function announce(message) {
+  const status = document.getElementById("status");
+  if (!status) return;
+  status.textContent = "";
+  setTimeout(() => {
+    status.textContent = message;
+  }, 50);
+}
+
+const SPRITE = "icons/lucide-sprite.svg";
+
 // ─── Inicialização ────────────────────────────────────────────────────────────
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -60,32 +98,38 @@ document.addEventListener("DOMContentLoaded", async () => {
   const btnStop = document.getElementById("btn-stop");
   const toggleHover = document.getElementById("toggle-hover");
 
+  const btnReadIcon = document.getElementById("btn-read-icon");
+  const btnReadLabel = document.getElementById("btn-read-label");
+
   btnRead.addEventListener("click", async () => {
-    btnRead.textContent = "⏳ Lendo...";
+    btnReadLabel.textContent = "Lendo...";
+    btnReadIcon.setAttribute("href", `${SPRITE}#icon-loader-circle`);
+    btnReadIcon.parentElement.classList.add("spin");
     btnRead.disabled = true;
 
-    const resp = await sendToPage({ action: "readSelected" });
+    await sendToPage({ action: "readSelected" });
 
     setTimeout(() => {
-      btnRead.textContent = "▶ Ouvir seleção";
+      btnReadLabel.textContent = "Ouvir seleção";
+      btnReadIcon.setAttribute("href", `${SPRITE}#icon-play`);
+      btnReadIcon.parentElement.classList.remove("spin");
       btnRead.disabled = false;
     }, 1500);
   });
 
   btnStop.addEventListener("click", () => {
     sendToPage({ action: "stopSpeech" });
+    announce("Leitura parada");
   });
 
   // Toggle: Leitura ao passar o mouse
   chrome.storage.local.get(["hoverReadActive"], (data) => {
-    const isActive = data.hoverReadActive || false;
-    toggleHover.checked = isActive;
-    toggleHover.setAttribute("aria-checked", String(isActive));
+    setToggleState(toggleHover, data.hoverReadActive || false);
   });
 
   toggleHover.addEventListener("change", async () => {
     const isActive = toggleHover.checked;
-    toggleHover.setAttribute("aria-checked", String(isActive));
+    setToggleState(toggleHover, isActive);
 
     const action = isActive ? "enableHoverRead" : "disableHoverRead";
     await sendToPage({ action });
@@ -99,16 +143,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Restaura estado salvo
   chrome.storage.local.get(["contrastActive"], (data) => {
     const isActive = data.contrastActive || (state && state.contrastActive) || false;
-    toggleContrast.checked = isActive;
-    toggleContrast.setAttribute("aria-checked", String(isActive));
+    setToggleState(toggleContrast, isActive);
   });
 
   toggleContrast.addEventListener("change", async () => {
     const resp = await sendToPage({ action: "toggleContrast" });
     const isActive = resp ? resp.contrastActive : toggleContrast.checked;
 
-    toggleContrast.checked = isActive;
-    toggleContrast.setAttribute("aria-checked", String(isActive));
+    setToggleState(toggleContrast, isActive);
     saveSettings({ contrastActive: isActive });
   });
 
