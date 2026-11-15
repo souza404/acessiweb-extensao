@@ -56,6 +56,23 @@
             <span class="slider" aria-hidden="true"></span>
           </span>
         </label>
+
+        <label class="toggle-row" for="toggle-focus">
+          <svg class="icon toggle-icon" aria-hidden="true"><use href="icons/lucide-sprite.svg#icon-keyboard" /></svg>
+          <span class="toggle-text">
+            <span class="toggle-label">Ler ao navegar com Tab</span>
+            <span class="toggle-state" data-for="toggle-focus" aria-hidden="true">Desligado</span>
+          </span>
+          <span class="toggle-switch">
+            <input type="checkbox" id="toggle-focus" role="switch" />
+            <span class="slider" aria-hidden="true"></span>
+          </span>
+        </label>
+
+        <button id="btn-read-page" class="btn btn-secondary btn-block" type="button">
+          <svg class="icon" aria-hidden="true"><use href="icons/lucide-sprite.svg#icon-volume-2" /></svg>
+          <span>Ler a página inteira</span>
+        </button>
       </section>
 
       <!-- Seção: Alto contraste -->
@@ -96,6 +113,18 @@
         </button>
       </section>
 
+      <!-- Seção: Atalhos de teclado -->
+      <section class="card" aria-labelledby="keys-title">
+        <h2 id="keys-title" class="card-title">
+          <svg class="icon" aria-hidden="true"><use href="icons/lucide-sprite.svg#icon-keyboard" /></svg>
+          Atalhos de teclado
+        </h2>
+        <dl id="shortcut-list" class="shortcut-list"></dl>
+        <button id="btn-shortcuts" class="btn btn-secondary btn-block" type="button">
+          <span>Alterar atalhos</span>
+        </button>
+      </section>
+
       <!-- Seção: Recursos de IA -->
       <section class="card card-info" aria-labelledby="ai-title">
         <h2 id="ai-title" class="card-title">
@@ -104,7 +133,7 @@
         </h2>
         <p class="card-desc">
           <svg class="icon icon-inline" aria-hidden="true"><use href="icons/lucide-sprite.svg#icon-image" /></svg>
-          Clique com o botão direito em uma imagem e escolha <strong>Descrever imagem com AcessiWeb</strong> para ouvir uma descrição.
+          Clique com o botão direito em uma imagem e escolha <strong>Descrever imagem com AcessiWeb</strong>, ou use o atalho de teclado, para ouvir uma descrição.
         </p>
         <p class="card-desc">A leitura usa a voz IA da ElevenLabs. Os serviços de IA são acessados com segurança pelo servidor do AcessiWeb.</p>
       </section>

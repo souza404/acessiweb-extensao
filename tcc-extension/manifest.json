@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AcessiWeb - Acessibilidade com IA",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Extensão para promover acessibilidade em sites e sistemas web para pessoas com deficiência visual.",
   "permissions": [
     "activeTab",
@@ -30,12 +30,55 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["config.js", "content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "config.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "background": {
     "service_worker": "background.js"
+  },
+  "commands": {
+    "read-selection": {
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
+      "description": "Ler o texto selecionado ou o elemento em foco"
+    },
+    "stop-speech": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Parar a leitura"
+    },
+    "describe-image": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "Descrever a imagem em foco"
+    },
+    "read-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+G"
+      },
+      "description": "Ler a página inteira"
+    },
+    "toggle-focus-read": {
+      "description": "Ligar ou desligar a leitura ao navegar com Tab"
+    },
+    "toggle-contrast": {
+      "description": "Ligar ou desligar o alto contraste"
+    },
+    "increase-font": {
+      "description": "Aumentar o tamanho da fonte"
+    },
+    "decrease-font": {
+      "description": "Diminuir o tamanho da fonte"
+    }
   }
 }

@@ -8,18 +8,25 @@ importScripts("config.js");
 
 const DESCRIBE_IMAGE_MENU_ID = "acessiweb-describe-image";
 
-// Inicializa configurações padrão na primeira instalação
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.storage.local.set({
-    contrastActive: false,
-    fontScale: 1.0,
-    hoverReadActive: false,
-  });
+const DEFAULT_SETTINGS = {
+  contrastActive: false,
+  fontScale: 1.0,
+  hoverReadActive: false,
+  focusReadActive: false,
+};
 
-  chrome.contextMenus.create({
-    id: DESCRIBE_IMAGE_MENU_ID,
-    title: "Descrever imagem com AcessiWeb",
-    contexts: ["image"],
+// Define as configurações padrão sem apagar as que a pessoa já escolheu
+// (onInstalled também dispara quando a extensão é atualizada).
+chrome.runtime.onInstalled.addListener(async () => {
+  const saved = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
+  await chrome.storage.local.set({ ...DEFAULT_SETTINGS, ...saved });
+
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: DESCRIBE_IMAGE_MENU_ID,
+      title: "Descrever imagem com AcessiWeb",
+      contexts: ["image"],
+    });
   });
 
   console.log("AcessiWeb instalado com sucesso!");
@@ -69,21 +76,106 @@ async function describeImage(dataUrl) {
   return data.description || "Não foi possível gerar uma descrição para esta imagem.";
 }
 
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId !== DESCRIBE_IMAGE_MENU_ID || !tab?.id || !info.srcUrl) return;
+/**
+ * Envia uma mensagem ao content script da aba. Retorna null quando a aba não tem
+ * content script (páginas internas do navegador ou abas abertas antes da instalação).
+ */
+async function sendToTab(tabId, message) {
+  try {
+    return await chrome.tabs.sendMessage(tabId, message);
+  } catch (error) {
+    console.warn("AcessiWeb: a aba não respondeu.", error.message);
+    return null;
+  }
+}
 
-  chrome.tabs.sendMessage(tab.id, { action: "speakText", text: "Descrevendo imagem, aguarde." });
+function speakInTab(tabId, text) {
+  return sendToTab(tabId, { action: "speakText", text });
+}
+
+/**
+ * Descreve a imagem de srcUrl e fala a descrição na aba.
+ * Usada pelo menu de contexto e pelo atalho de teclado.
+ */
+async function describeAndSpeak(tabId, srcUrl) {
+  speakInTab(tabId, "Descrevendo imagem, aguarde.");
 
   try {
-    const dataUrl = await imageUrlToDataUrl(info.srcUrl);
+    const dataUrl = await imageUrlToDataUrl(srcUrl);
     const description = await describeImage(dataUrl);
-
-    chrome.tabs.sendMessage(tab.id, { action: "speakText", text: description });
+    speakInTab(tabId, description);
   } catch (error) {
     console.error("AcessiWeb: erro ao descrever imagem:", error);
-    chrome.tabs.sendMessage(tab.id, {
-      action: "speakText",
-      text: "Não foi possível descrever a imagem. Verifique a conexão e tente novamente.",
-    });
+    speakInTab(tabId, "Não foi possível descrever a imagem. Verifique a conexão e tente novamente.");
+  }
+}
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId !== DESCRIBE_IMAGE_MENU_ID || !tab?.id || !info.srcUrl) return;
+  describeAndSpeak(tab.id, info.srcUrl);
+});
+
+// ─── Atalhos de teclado ───────────────────────────────────────────────────────
+// Declarados em "commands" no manifest.json. A pessoa pode trocar as teclas em
+// chrome://extensions/shortcuts.
+
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (!tab?.id) {
+    [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  }
+  if (!tab?.id) return;
+  const tabId = tab.id;
+
+  switch (command) {
+    case "read-selection":
+      sendToTab(tabId, { action: "readSelectionOrFocus" });
+      break;
+
+    case "stop-speech":
+      sendToTab(tabId, { action: "stopSpeech" });
+      break;
+
+    case "read-page":
+      sendToTab(tabId, { action: "readPage" });
+      break;
+
+    case "describe-image": {
+      const resp = await sendToTab(tabId, { action: "getImageToDescribe" });
+      if (!resp) return;
+      if (resp.srcUrl) {
+        describeAndSpeak(tabId, resp.srcUrl);
+      } else {
+        speakInTab(tabId, "Não encontrei nenhuma imagem para descrever nesta parte da página.");
+      }
+      break;
+    }
+
+    case "toggle-focus-read": {
+      const { focusReadActive } = await chrome.storage.local.get("focusReadActive");
+      const isActive = !focusReadActive;
+      const resp = await sendToTab(tabId, { action: isActive ? "enableFocusRead" : "disableFocusRead" });
+      if (!resp) return;
+      await chrome.storage.local.set({ focusReadActive: isActive });
+      speakInTab(tabId, isActive ? "Leitura ao navegar com Tab ligada." : "Leitura ao navegar com Tab desligada.");
+      break;
+    }
+
+    case "toggle-contrast": {
+      const resp = await sendToTab(tabId, { action: "toggleContrast" });
+      if (!resp) return;
+      await chrome.storage.local.set({ contrastActive: resp.contrastActive });
+      speakInTab(tabId, resp.contrastActive ? "Alto contraste ligado." : "Alto contraste desligado.");
+      break;
+    }
+
+    case "increase-font":
+    case "decrease-font": {
+      const action = command === "increase-font" ? "increaseFont" : "decreaseFont";
+      const resp = await sendToTab(tabId, { action });
+      if (resp?.fontScale !== undefined) {
+        await chrome.storage.local.set({ fontScale: resp.fontScale });
+      }
+      break;
+    }
   }
 });

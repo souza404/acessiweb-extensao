@@ -336,6 +336,40 @@ input:checked + .slider::before {
   color: var(--color-accent);
 }
 
+/* ─── Atalhos de teclado ──────────────────────────────────────────────────── */
+.shortcut-list {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 12px;
+  align-items: center;
+  font-size: 15px;
+}
+
+.shortcut-list dt {
+  color: var(--color-text-muted);
+}
+
+.shortcut-list dd {
+  text-align: right;
+}
+
+.shortcut-list kbd {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 6px;
+  background-color: var(--color-secondary);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.shortcut-none {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
 /* ─── Aviso de página sem conexão ─────────────────────────────────────────── */
 .notice {
   padding: 14px 16px;

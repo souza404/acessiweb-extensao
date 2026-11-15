@@ -136,6 +136,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveSettings({ hoverReadActive: isActive });
   });
 
+  // Toggle: Leitura ao navegar com Tab
+  const toggleFocus = document.getElementById("toggle-focus");
+
+  chrome.storage.local.get(["focusReadActive"], (data) => {
+    setToggleState(toggleFocus, data.focusReadActive || false);
+  });
+
+  toggleFocus.addEventListener("change", async () => {
+    const isActive = toggleFocus.checked;
+    setToggleState(toggleFocus, isActive);
+
+    await sendToPage({ action: isActive ? "enableFocusRead" : "disableFocusRead" });
+    saveSettings({ focusReadActive: isActive });
+  });
+
+  // Leitura da página inteira
+  document.getElementById("btn-read-page").addEventListener("click", () => {
+    sendToPage({ action: "readPage" });
+    announce("Lendo a página");
+  });
+
   // ─── Alto Contraste ──────────────────────────────────────────────────────────
 
   const toggleContrast = document.getElementById("toggle-contrast");
@@ -188,6 +209,37 @@ document.addEventListener("DOMContentLoaded", async () => {
       updateFontDisplay(resp.fontScale);
       saveSettings({ fontScale: resp.fontScale });
     }
+  });
+
+  // ─── Atalhos de teclado ──────────────────────────────────────────────────────
+
+  // Mostra os atalhos como estão configurados no navegador (a pessoa pode ter trocado)
+  const shortcutList = document.getElementById("shortcut-list");
+  const commands = await chrome.commands.getAll();
+  // Os que têm tecla definida aparecem primeiro
+  commands.sort((a, b) => Boolean(b.shortcut) - Boolean(a.shortcut));
+
+  for (const command of commands) {
+    if (!command.description) continue; // ignora o comando interno de abrir o popup
+
+    const term = document.createElement("dt");
+    term.textContent = command.description;
+
+    const value = document.createElement("dd");
+    if (command.shortcut) {
+      const key = document.createElement("kbd");
+      key.textContent = command.shortcut;
+      value.appendChild(key);
+    } else {
+      value.textContent = "Sem atalho";
+      value.classList.add("shortcut-none");
+    }
+
+    shortcutList.append(term, value);
+  }
+
+  document.getElementById("btn-shortcuts").addEventListener("click", () => {
+    chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
   });
 
   // ─── Limpeza de configurações antigas ───────────────────────────────────────
